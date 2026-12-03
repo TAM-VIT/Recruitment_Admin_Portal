@@ -1222,6 +1222,11 @@ function ApplicantsListContent() {
                       {app.review1Marks !== null && app.review1Marks !== undefined ? (
                         <span style={{ whiteSpace: "nowrap" }}>
                           <Num>{app.review1Marks}</Num>&nbsp;/&nbsp;<Num>{totalMax}</Num>
+                          {app.review1ByName && (
+                            <span style={{ display: "block", fontSize: "0.68rem", color: "var(--ink-soft)", fontFamily: "var(--font-label)" }}>
+                              by {app.review1ByName}
+                            </span>
+                          )}
                         </span>
                       ) : (
                         <span style={{ color: "var(--ink-soft)", fontStyle: "italic", fontSize: "0.78rem" }}>

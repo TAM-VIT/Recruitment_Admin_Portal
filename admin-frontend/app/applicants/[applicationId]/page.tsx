@@ -853,6 +853,17 @@ function ReviewDeskContent() {
                     <Num>{application.review1Marks ?? currentTotalMarks}</Num>&nbsp;/&nbsp;<Num>{totalMaxMarks}</Num>
                   </span>{" "}
                   ({application.review1Passed ? "Passed" : "Not Passed"}).
+                  {application.review1ByName && (
+                    <div style={{ fontSize: "0.8rem", color: "var(--ink-soft)", marginTop: "0.15rem" }}>
+                      Scored by <strong>{application.review1ByName}</strong>
+                      {application.review1ScoredAt ? (
+                        <>
+                          {" "}on <Num>{formatDate(application.review1ScoredAt)}</Num>
+                        </>
+                      ) : null}
+                      .
+                    </div>
+                  )}
                   {application.review1Comments && (
                     <div style={{ fontStyle: "italic", fontSize: "0.92rem", marginTop: "0.2rem" }}>
                       "{application.review1Comments}"
@@ -871,6 +882,17 @@ function ReviewDeskContent() {
                       <Num>{application.review2Marks}</Num>&nbsp;/&nbsp;<Num>{REVIEW2_MAX}</Num>
                     </span>{" "}
                     ({application.review2Passed ? "Passed" : "Not Passed"}).
+                    {application.review2ByName && (
+                      <div style={{ fontSize: "0.8rem", color: "var(--ink-soft)", marginTop: "0.15rem" }}>
+                        Scored by <strong>{application.review2ByName}</strong>
+                        {application.review2ScoredAt ? (
+                          <>
+                            {" "}on <Num>{formatDate(application.review2ScoredAt)}</Num>
+                          </>
+                        ) : null}
+                        .
+                      </div>
+                    )}
                     {application.review2Comments && (
                       <div style={{ fontStyle: "italic", fontSize: "0.92rem", marginTop: "0.2rem" }}>
                         "{application.review2Comments}"

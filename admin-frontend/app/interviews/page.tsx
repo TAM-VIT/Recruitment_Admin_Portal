@@ -28,6 +28,7 @@ interface InterviewRowData {
   meetingLink: string;
   review2Marks?: number | null;
   review2Comments?: string | null;
+  review2ByName?: string | null;
 }
 
 export default function InterviewsPage() {
@@ -138,6 +139,7 @@ function InterviewLedgerContent() {
           meetingLink: s.meetingLink || "https://meet.google.com/tam-general",
           review2Marks: app?.review2Marks,
           review2Comments: app?.review2Comments,
+          review2ByName: app?.review2ByName,
         });
       });
     });
@@ -464,6 +466,11 @@ function InterviewLedgerContent() {
                               {hasMarks && (
                                 <span style={{ fontFamily: "var(--font-label)", fontSize: "0.82rem", fontWeight: 700, whiteSpace: "nowrap" }}>
                                   Marks: <Num>{row.review2Marks}</Num> / 10
+                                  {row.review2ByName && (
+                                    <span style={{ display: "block", fontSize: "0.68rem", fontWeight: 400, color: "var(--ink-soft)" }}>
+                                      by {row.review2ByName}
+                                    </span>
+                                  )}
                                 </span>
                               )}
                               <button
