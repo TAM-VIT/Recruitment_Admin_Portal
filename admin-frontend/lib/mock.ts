@@ -675,6 +675,14 @@ export const mockApi = {
     if (payload.review1Comments !== undefined) app.review1Comments = payload.review1Comments;
     if (payload.review1Passed !== undefined) app.review1Passed = payload.review1Passed;
     if (payload.review2Marks !== undefined) app.review2Marks = payload.review2Marks;
+    if (payload.review1Marks !== undefined) {
+      (app as any).review1ByName = "Demo Admin";
+      (app as any).review1ScoredAt = new Date().toISOString();
+    }
+    if (payload.review2Marks !== undefined) {
+      (app as any).review2ByName = "Demo Admin";
+      (app as any).review2ScoredAt = new Date().toISOString();
+    }
     if (payload.review2Comments !== undefined) app.review2Comments = payload.review2Comments;
     if (payload.review2Passed !== undefined) app.review2Passed = payload.review2Passed;
 

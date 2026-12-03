@@ -253,6 +253,10 @@ export const updateApplicantReview = async (req: CustomRequest, res: Response) =
       );
     }
 
+    // Who is scoring: their name is saved with the scores so everyone can see who reviewed it
+    const scorer = await prisma.admin.findUnique({ where: { id: String(admin.id) }, select: { name: true, email: true } });
+    const scorerName = scorer?.name?.trim() || String(scorer?.email ?? admin.email ?? '').split('@')[0] || 'Admin';
+
     // Build update payload
     const updateData: any = {};
 
@@ -270,6 +274,22 @@ export const updateApplicantReview = async (req: CustomRequest, res: Response) =
     if (review2Marks !== undefined) updateData.review2Marks = Number(review2Marks);
     if (review2Comments !== undefined) updateData.review2Comments = review2Comments;
     if (review2Passed !== undefined) updateData.review2Passed = Boolean(review2Passed);
+
+    // stamp who saved Round 1 / Round 2 scoring, and when
+    const savedRound1Scoring =
+      review1Marks !== undefined ||
+      review1Comments !== undefined ||
+      review1Passed !== undefined ||
+      round1Decision !== undefined ||
+      (Array.isArray(answerScores) && answerScores.length > 0);
+    if (savedRound1Scoring) {
+      updateData.review1ByName = scorerName;
+      updateData.review1ScoredAt = new Date();
+    }
+    if (isAttemptingInterviewReview) {
+      updateData.review2ByName = scorerName;
+      updateData.review2ScoredAt = new Date();
+    }
 
     const updatedApplication = await prisma.application.update({
       where: { id: String(applicationId) },

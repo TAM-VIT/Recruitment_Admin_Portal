@@ -209,6 +209,7 @@ export interface Booking {
     };
     review2Marks?: number | null;
     review2Comments?: string | null;
+    review2ByName?: string | null;
   };
 }
 
@@ -220,6 +221,10 @@ export interface Application {
   review1Marks?: number | null;
   review1Comments?: string | null;
   review1Passed?: boolean | null;
+  review1ByName?: string | null;
+  review1ScoredAt?: string | null;
+  review2ByName?: string | null;
+  review2ScoredAt?: string | null;
   review2Marks?: number | null;
   review2Comments?: string | null;
   review2Passed?: boolean | null;
