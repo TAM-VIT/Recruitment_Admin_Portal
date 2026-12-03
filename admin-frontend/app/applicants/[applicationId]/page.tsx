@@ -327,7 +327,7 @@ function ReviewDeskContent() {
     } catch (err: any) {
       const errMsg = err.message || "";
       if (err.code === "DECISION_LOCKED" || errMsg.includes("DECISION_LOCKED")) {
-        showToast("Round 1 review is locked because decision emails have already been dispatched.", "error");
+        showToast("Round 1 review is locked because the results have already been announced.", "error");
         await loadApplication();
       } else if (err.code === "USE_DECISION_FLOW" || errMsg.includes("USE_DECISION_FLOW")) {
         showToast("Stage changes from FORM_FILLING must go through the decision and email workflow.", "error");
@@ -620,12 +620,12 @@ function ReviewDeskContent() {
             <StageStamp stage={getDisplayStage(application)} size="lg" />
             {application.stage === "FORM_FILLING" && application.round1Decision === "SHORTLIST" && !application.round1EmailSentAt && (
               <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-label)", textTransform: "uppercase", color: "var(--stamp)", letterSpacing: "0.06em", fontWeight: 700 }}>
-                Marked to Shortlist (unmailed)
+                Marked to Shortlist (not announced)
               </span>
             )}
             {application.stage === "FORM_FILLING" && application.round1Decision === "REJECT" && !application.round1EmailSentAt && (
               <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-label)", textTransform: "uppercase", color: "var(--stamp)", letterSpacing: "0.06em", fontWeight: 700 }}>
-                Marked to Reject (unmailed)
+                Marked to Reject (not announced)
               </span>
             )}
             {nextWaitingId && (
@@ -963,11 +963,11 @@ function ReviewDeskContent() {
                 </span>
               ) : application.round1Decision === "SHORTLIST" ? (
                 <span style={{ color: "var(--ink)" }}>
-                  Decision: <strong>marked to shortlist</strong>. The email has not been sent yet, so you can still change this.
+                  Decision: <strong>marked to shortlist</strong>. The result has not been announced yet, so you can still change this.
                 </span>
               ) : application.round1Decision === "REJECT" ? (
                 <span style={{ color: "var(--stamp)" }}>
-                  Decision: <strong>marked to reject</strong>. The email has not been sent yet, so you can still change this.
+                  Decision: <strong>marked to reject</strong>. The result has not been announced yet, so you can still change this.
                 </span>
               ) : (
                 <span style={{ color: "var(--ink-soft)" }}>

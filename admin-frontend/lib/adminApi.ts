@@ -267,6 +267,15 @@ export const adminApi = {
     return handleResponse<{ message: string; assignedEmails: string[]; alreadyExisting?: string[] }>(res);
   },
 
+  // Root admin only: clears someone's password so they can use First-Time Setup again; returns their setup code
+  async resetAdminPassword(id: string): Promise<{ message: string; setupCode: string | null }> {
+    const res = await fetch(`/api/admin/domain-heads/${encodeURIComponent(id)}/reset-password`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+    });
+    return handleResponse<{ message: string; setupCode: string | null }>(res);
+  },
+
   async getRound1Summary(domain?: string): Promise<{
     undecided: number;
     pendingShortlist: number;
@@ -279,6 +288,16 @@ export const adminApi = {
       headers: getAuthHeaders(),
     });
     return handleResponse(res);
+  },
+
+  // Publishes the Round 1 result on the candidate site (no email is sent)
+  async announceRound1(payload: { domain: string; decision: "SHORTLIST" | "REJECT" }): Promise<{ announced: number }> {
+    const res = await fetch(`/api/admin/round1/announce`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return handleResponse<{ announced: number }>(res);
   },
 
   async getRound1Templates(decision?: string): Promise<any> {

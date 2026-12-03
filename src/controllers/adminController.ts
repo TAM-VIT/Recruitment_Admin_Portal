@@ -1055,6 +1055,81 @@ export const sendRound1Emails = async (req: CustomRequest, res: Response) => {
   }
 };
 
+// POST /round1/announce   body: { domain, decision: 'SHORTLIST' | 'REJECT' }
+// Publishes the Round 1 result on the candidate site (their stage becomes SHORTLISTED / REJECTED) WITHOUT sending
+// any email. It picks the same applications as the email send does and locks them the same way (round1EmailSentAt).
+// 'ALL' as the domain is for root admins only; domain heads can only announce their own domain.
+export const announceRound1Results = async (req: CustomRequest, res: Response) => {
+  try {
+    const admin = req.user as any;
+    const { domain, decision } = req.body;
+
+    if (decision !== 'SHORTLIST' && decision !== 'REJECT') {
+      return res.status(400).json({ success: false, message: 'Invalid decision. Must be SHORTLIST or REJECT', code: 'INVALID_DECISION' });
+    }
+
+    let domainFilter: DomainType | undefined;
+    if (domain === 'ALL') {
+      if (admin.role !== 'ROOT_ADMIN') {
+        return res.status(403).json({ success: false, message: 'Only root admins can announce for all divisions at once', code: 'WRONG_DOMAIN' });
+      }
+    } else if (!domain || !Object.values(DomainType).includes(domain)) {
+      return res.status(400).json({ success: false, message: 'A valid division is required', code: 'INVALID_DOMAIN' });
+    } else {
+      domainFilter = domain as DomainType;
+      if (admin.role === 'DOMAIN_HEAD' && admin.domain !== domainFilter) {
+        return res.status(403).json({ success: false, message: 'Domain heads can only announce results for their own division', code: 'WRONG_DOMAIN' });
+      }
+    }
+
+    const targetStage = decision === 'SHORTLIST' ? Stage.SHORTLISTED : Stage.REJECTED;
+    const targetDecision = decision === 'SHORTLIST' ? Round1Decision.SHORTLIST : Round1Decision.REJECT;
+    const emailType = decision === 'SHORTLIST' ? EmailType.SHORTLISTED : EmailType.REJECTED;
+    const now = new Date();
+
+    const announced = await prisma.$transaction(
+      async (tx) => {
+        const candidates = await tx.application.findMany({
+          where: {
+            ...(domainFilter ? { domain: domainFilter } : {}),
+            submittedAt: { not: null },
+            stage: Stage.FORM_FILLING,
+            round1Decision: targetDecision,
+            ...isEmpty('round1EmailSentAt'),
+          },
+          select: { id: true },
+        });
+        if (candidates.length === 0) return 0;
+
+        const ids = candidates.map((c) => c.id);
+        await tx.application.updateMany({
+          where: { id: { in: ids } },
+          data: { stage: targetStage, round1EmailSentAt: now },
+        });
+        // keep a record, in the same shape the email send leaves, so counts and history stay consistent
+        await tx.emailLog.createMany({
+          data: ids.map((applicationId) => ({
+            applicationId,
+            type: emailType,
+            status: EmailStatus.SENT,
+            attempts: 0,
+            sentAt: now,
+            error: 'announced on the portal (no email)',
+          })),
+        });
+        return ids.length;
+      },
+      { timeout: 30000, maxWait: 10000 }
+    );
+
+    console.log(`Round 1 announced: ${announced} ${decision} (${domain}) by ${admin.email}`);
+    return res.status(200).json({ success: true, announced });
+  } catch (error: any) {
+    const status = error.status || 500;
+    return res.status(status).json({ success: false, message: error.message || 'Server error announcing results', code: error.code });
+  }
+};
+
 // 18. Setup Create Admin Account for first time only
 export const setupAdminAccount = async (req: Request, res: Response) => {
   try {
@@ -1143,6 +1218,46 @@ export const getDomainHeads = async (req: Request, res: Response) => {
     return res.status(200).json({ success: true, data });
   } catch (error: any) {
     return res.status(500).json({ success: false, message: error.message || 'Server error fetching domain heads' });
+  }
+};
+
+// POST /domain-heads/:id/reset-password   (root admin only)
+// "Forgot password": clears the admin's password so they can use "Create First-Time Password" again.
+// Their setup code (derived from their email) is returned so the root admin can pass it on privately.
+export const resetAdminPassword = async (req: CustomRequest, res: Response) => {
+  try {
+    const caller = req.user as any;
+    const id = String(req.params.id ?? '');
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid admin id.' });
+    }
+    if (caller?.id === id) {
+      return res.status(400).json({
+        success: false,
+        message: "You can't reset your own password. Ask another root admin to do it.",
+      });
+    }
+
+    const admin = await prisma.admin.findUnique({ where: { id } });
+    if (!admin) {
+      return res.status(404).json({ success: false, message: 'Admin not found.' });
+    }
+    const setupCode = setupCodeFor(admin.email);
+    if (!setupCode) {
+      return res.status(500).json({ success: false, message: 'JWT secret is not configured' });
+    }
+
+    if (admin.password) {
+      await prisma.admin.update({ where: { id }, data: { password: null } });
+      console.log(`Admin password reset for ${admin.email} by ${caller?.email ?? 'unknown'}`);
+    }
+    return res.status(200).json({
+      success: true,
+      message: `Password cleared. ${admin.email} can now use "Create First-Time Password" with the setup code.`,
+      setupCode,
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, message: error.message || 'Server error resetting the password' });
   }
 };
 

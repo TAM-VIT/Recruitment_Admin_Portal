@@ -738,6 +738,22 @@ function LoginFormContent() {
         </button>
       </form>
 
+      {tab === "signin" && (
+        <p
+          style={{
+            marginTop: "0.6rem",
+            textAlign: "center",
+            fontFamily: "var(--font-label)",
+            fontSize: "0.72rem",
+            letterSpacing: "0.04em",
+            lineHeight: 1.4,
+            color: "var(--ink-soft)",
+          }}
+        >
+          Forgot your password? Ask a Root Admin to reset it from the Team page, then open the First-time Setup tab and use your setup code.
+        </p>
+      )}
+
       {/* Demo Access: Render ONLY in mock mode */}
       {process.env.NEXT_PUBLIC_USE_MOCK !== "false" && (
         <div style={{ marginTop: "0.85rem", paddingTop: "0.75rem", borderTop: "1px solid var(--ink)" }}>

@@ -878,7 +878,21 @@ export const mockApi = {
       domain: a.domain,
       name: a.name,
       claimed: a.claimed,
+      setupCode: a.claimed ? null : "MOCK-SETUP",
     }));
+  },
+
+  async resetAdminPassword(id: string): Promise<{ message: string; setupCode: string | null }> {
+    await delay();
+    const store = loadStore();
+    const admin = store.admins.find((a) => a.id === id);
+    if (!admin) throw new Error("Admin not found.");
+    admin.claimed = false;
+    saveStore(store);
+    return {
+      message: `Password cleared. ${admin.email} can now use "Create First-Time Password" with the setup code.`,
+      setupCode: "MOCK-SETUP",
+    };
   },
 
   async addDomainHeads(
@@ -976,6 +990,25 @@ export const mockApi = {
     if (decision === "SHORTLIST") return templates.SHORTLIST;
     if (decision === "REJECT") return templates.REJECT;
     return templates;
+  },
+
+  async announceRound1(payload: { domain: string; decision: "SHORTLIST" | "REJECT" }): Promise<{ announced: number }> {
+    await new Promise((r) => setTimeout(r, 400));
+    const store = loadStore();
+    const candidates = store.applications.filter(
+      (app: any) =>
+        (payload.domain === "ALL" || app.domain === payload.domain) &&
+        app.submittedAt &&
+        app.stage === "FORM_FILLING" &&
+        app.round1Decision === payload.decision &&
+        !app.round1EmailSentAt
+    );
+    candidates.forEach((app: any) => {
+      app.stage = payload.decision === "SHORTLIST" ? "SHORTLISTED" : "REJECTED";
+      app.round1EmailSentAt = new Date().toISOString();
+    });
+    saveStore(store);
+    return { announced: candidates.length };
   },
 
   async sendRound1Emails(payload: {
