@@ -8,6 +8,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { StageStamp } from "@/components/StageStamp";
 import { Num } from "@/components/Num";
 import { EmptyState } from "@/components/EmptyState";
+import { ConfirmModal } from "@/components/ConfirmModal";
 import { TableSkeleton } from "@/components/Skeleton";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/components/TickerToast";
@@ -133,6 +134,10 @@ function ApplicantsListContent() {
   const [loadingTemplate, setLoadingTemplate] = useState(false);
   const [confirmedChecked, setConfirmedChecked] = useState(false);
   const [isSending, setIsSending] = useState(false);
+
+  // Announce (publish the result on the candidate site, no email)
+  const [announceDecision, setAnnounceDecision] = useState<"SHORTLIST" | "REJECT" | null>(null);
+  const [announcing, setAnnouncing] = useState(false);
   const [sendProgress, setSendProgress] = useState<{
     sent: number;
     total: number;
@@ -371,7 +376,7 @@ function ApplicantsListContent() {
     } catch (err: any) {
       const errMsg = err?.message || "";
       if (err?.code === "DECISION_LOCKED" || errMsg.includes("DECISION_LOCKED")) {
-        showToast("Decision is locked because emails have already been dispatched.", "error");
+        showToast("Decision is locked because the results have already been announced.", "error");
       } else {
         showToast(errMsg || "Failed to update decision.", "error");
       }
@@ -411,6 +416,25 @@ function ApplicantsListContent() {
       );
     } finally {
       setLoadingTemplate(false);
+    }
+  };
+
+  // Publish the Round 1 result on the candidate site. No email is sent: candidates see the new status when they open the site.
+  const handleAnnounceConfirm = async () => {
+    if (!announceDecision) return;
+    setAnnouncing(true);
+    try {
+      const result = await api.announceRound1({ domain: selectedDomain || "ALL", decision: announceDecision });
+      showToast(
+        `Announced ${result.announced} ${announceDecision === "SHORTLIST" ? "shortlisted" : "rejected"} candidate${result.announced === 1 ? "" : "s"}. They can see it on the candidate site now.`,
+        "success"
+      );
+      setAnnounceDecision(null);
+      await fetchApplications();
+    } catch (err: any) {
+      showToast(err?.message || "Could not announce the results.", "error");
+    } finally {
+      setAnnouncing(false);
     }
   };
 
@@ -614,7 +638,7 @@ function ApplicantsListContent() {
         </h1>
 
         <p className="deck">
-          Review candidates, manage Round 1 shortlisted & rejected rosters, and dispatch decision emails.
+          Review candidates, manage Round 1 shortlisted & rejected rosters, and announce the Round 1 results.
         </p>
       </section>
 
@@ -755,7 +779,7 @@ function ApplicantsListContent() {
                 : (DOMAIN_LABELS[dispatchDomain as DomainEnum] || dispatchDomain) + " Division Desk"}
             </h2>
             <div style={{ fontSize: "0.82rem", color: "var(--ink-soft)", marginTop: "0.2rem" }}>
-              View final candidate pools and dispatch batch decision notifications. Decisions remain movable until emails are dispatched.
+              View final candidate pools and announce the Round 1 results on the candidate site. Decisions remain movable until they are announced.
             </div>
           </div>
 
@@ -776,7 +800,7 @@ function ApplicantsListContent() {
                 <Num>{totalShortlistedCount}</Num>
               </div>
               <div style={{ fontSize: "0.68rem", color: "var(--ink-soft)" }}>
-                <Num>{unmailedShortlistCandidates.length}</Num> unmailed
+                <Num>{unmailedShortlistCandidates.length}</Num> not announced
               </div>
             </div>
 
@@ -803,7 +827,7 @@ function ApplicantsListContent() {
                 <Num>{totalRejectedCount}</Num>
               </div>
               <div style={{ fontSize: "0.68rem", color: "var(--ink-soft)" }}>
-                <Num>{unmailedRejectCandidates.length}</Num> unmailed
+                <Num>{unmailedRejectCandidates.length}</Num> not announced
               </div>
             </div>
 
@@ -835,13 +859,13 @@ function ApplicantsListContent() {
               }}
             >
               <div style={{ fontSize: "0.65rem", fontFamily: "var(--font-label)", textTransform: "uppercase" }}>
-                Sent Emails
+                Announced
               </div>
               <div style={{ fontSize: "1.3rem", fontFamily: "var(--font-headline)", fontWeight: 700, lineHeight: 1.1 }}>
                 <Num>{sentEmailsCount}</Num>
               </div>
               <div style={{ fontSize: "0.68rem", color: "var(--ink-soft)" }}>
-                dispatched
+                published
               </div>
             </div>
           </div>
@@ -924,11 +948,11 @@ function ApplicantsListContent() {
             </button>
           </div>
 
-          {/* Email Dispatch Buttons */}
+          {/* Announce buttons: publish the result on the candidate site (no emails) */}
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
             <button
               type="button"
-              onClick={() => openSendModal("SHORTLIST")}
+              onClick={() => setAnnounceDecision("SHORTLIST")}
               disabled={unmailedShortlistCandidates.length === 0}
               className="stamp-btn"
               style={{
@@ -938,12 +962,12 @@ function ApplicantsListContent() {
                 cursor: unmailedShortlistCandidates.length === 0 ? "not-allowed" : "pointer",
               }}
             >
-              ✉ Send All Shortlist Emails ({unmailedShortlistCandidates.length})
+              ✓ Announce Shortlisted ({unmailedShortlistCandidates.length})
             </button>
 
             <button
               type="button"
-              onClick={() => openSendModal("REJECT")}
+              onClick={() => setAnnounceDecision("REJECT")}
               disabled={unmailedRejectCandidates.length === 0}
               className="ink-btn-secondary"
               style={{
@@ -956,11 +980,30 @@ function ApplicantsListContent() {
                 cursor: unmailedRejectCandidates.length === 0 ? "not-allowed" : "pointer",
               }}
             >
-              ✉ Send All Rejection Emails ({unmailedRejectCandidates.length})
+              ✗ Announce Rejected ({unmailedRejectCandidates.length})
             </button>
           </div>
         </div>
       </section>
+
+      <ConfirmModal
+        isOpen={announceDecision !== null}
+        title={announceDecision === "SHORTLIST" ? "Announce shortlisted candidates?" : "Announce rejected candidates?"}
+        message={
+          `This publishes the result on the candidate site for ${
+            announceDecision === "SHORTLIST" ? unmailedShortlistCandidates.length : unmailedRejectCandidates.length
+          } candidate(s) in ${selectedDomain === "ALL" ? "all divisions" : DOMAIN_LABELS[selectedDomain as DomainEnum] || selectedDomain}. No email is sent. ${
+            announceDecision === "SHORTLIST" ? "They can then choose interview slots. " : ""
+          }This is final: their Round 1 marks and decision are locked.`
+        }
+        confirmLabel={announcing ? "Announcing..." : "Announce"}
+        cancelLabel="Cancel"
+        isDestructive={announceDecision === "REJECT"}
+        onConfirm={handleAnnounceConfirm}
+        onCancel={() => {
+          if (!announcing) setAnnounceDecision(null);
+        }}
+      />
 
       {/* Decision-aware Status Filter Chips */}
       <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }}>

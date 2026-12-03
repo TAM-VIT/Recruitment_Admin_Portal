@@ -6,6 +6,7 @@ import { AuthGuard } from "@/components/AuthGuard";
 import { AdminShell } from "@/components/AdminShell";
 import { Num } from "@/components/Num";
 import { Skeleton } from "@/components/Skeleton";
+import { ConfirmModal } from "@/components/ConfirmModal";
 import { EmptyState } from "@/components/EmptyState";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/components/TickerToast";
@@ -63,6 +64,7 @@ function TeamWrapper() {
 
 function TeamManagementContent() {
   const { showToast } = useToast();
+  const { user } = useAuth(); // this view only renders for root admins
 
   useEffect(() => {
     document.title = "The Masthead · The TAM Times Admin";
@@ -83,6 +85,8 @@ function TeamManagementContent() {
   // Team roster state
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [loadingMembers, setLoadingMembers] = useState(true);
+  const [resetTarget, setResetTarget] = useState<TeamMember | null>(null);
+  const [resetting, setResetting] = useState(false);
 
   // Live Email Parsing
   const parsedEmailList: ParsedEmail[] = useMemo(() => {
@@ -162,6 +166,22 @@ function TeamManagementContent() {
   useEffect(() => {
     loadMembers();
   }, [loadMembers]);
+
+  // Root admin: clear someone's password so they can set a new one with "Create First-Time Password"
+  const handleResetConfirm = async () => {
+    if (!resetTarget) return;
+    setResetting(true);
+    try {
+      const result = await api.resetAdminPassword(resetTarget.id);
+      showToast(result.message || "Password cleared.", "success");
+      setResetTarget(null);
+      await loadMembers(); // the row now shows their setup code
+    } catch (err: any) {
+      showToast(err.message || "Could not reset the password.", "error");
+    } finally {
+      setResetting(false);
+    }
+  };
 
   // Submit Domain Heads
   const handleAssignSubmit = async (e: React.FormEvent) => {
@@ -455,6 +475,28 @@ function TeamManagementContent() {
                             Waiting for Claim
                           </span>
                         )}
+                        {m.claimed && m.id !== user?.id && (
+                          <div style={{ marginTop: "0.35rem" }}>
+                            <button
+                              type="button"
+                              onClick={() => setResetTarget(m)}
+                              style={{
+                                background: "none",
+                                border: "none",
+                                padding: 0,
+                                cursor: "pointer",
+                                fontFamily: "var(--font-label)",
+                                fontSize: "0.7rem",
+                                textTransform: "uppercase",
+                                letterSpacing: "0.08em",
+                                color: "var(--stamp)",
+                                textDecoration: "underline",
+                              }}
+                            >
+                              Reset password
+                            </button>
+                          </div>
+                        )}
                         {!m.claimed && m.setupCode && (
                           // the one-time code they need for "Create First-Time Password"; send it to them privately
                           <div style={{ marginTop: "0.35rem", fontFamily: "var(--font-label)", fontSize: "0.72rem", color: "var(--ink-soft)" }}>
@@ -473,6 +515,18 @@ function TeamManagementContent() {
           </div>
         )}
       </div>
+      <ConfirmModal
+        isOpen={!!resetTarget}
+        title="Reset this password?"
+        message={`${resetTarget?.email ?? ""} will no longer be able to log in with their old password. They set a new one with "Create First-Time Password", using the setup code shown on this page. Share that code with them privately.`}
+        confirmLabel={resetting ? "Resetting..." : "Reset password"}
+        cancelLabel="Cancel"
+        isDestructive
+        onConfirm={handleResetConfirm}
+        onCancel={() => {
+          if (!resetting) setResetTarget(null);
+        }}
+      />
     </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   getMySchedule,
   getDomainHeads,
   assignDomainHead,
+  resetAdminPassword,
   createSubsection,
   updateSubsection,
   deleteSubsection,
@@ -21,6 +22,7 @@ import {
   getRound1Summary,
   getRound1Templates,
   sendRound1Emails,
+  announceRound1Results,
   getRound2Summary,
   sendRound2Emails,
   getRecruitmentSettings,
@@ -62,6 +64,7 @@ router.delete('/form/question/:id', authorizeRole(['DOMAIN_HEAD', 'ROOT_ADMIN'])
 router.get('/round1/summary', authorizeRole(['DOMAIN_HEAD', 'ROOT_ADMIN']), getRound1Summary);
 router.get('/round1/templates', authorizeRole(['DOMAIN_HEAD', 'ROOT_ADMIN']), getRound1Templates);
 router.post('/round1/send', authorizeRole(['DOMAIN_HEAD', 'ROOT_ADMIN']), sendRound1Emails);
+router.post('/round1/announce', authorizeRole(['DOMAIN_HEAD', 'ROOT_ADMIN']), announceRound1Results);
 
 // Round 2 (after the interview): Selected / Not selected lists and their emails
 router.get('/round2/summary', authorizeRole(['DOMAIN_HEAD', 'ROOT_ADMIN']), getRound2Summary);
@@ -74,5 +77,6 @@ router.put('/settings', authorizeRole(['ROOT_ADMIN']), updateRecruitmentSettings
 // Only the Root Admin can view and assign Domain Heads
 router.get('/domain-heads', authorizeRole(['ROOT_ADMIN']), getDomainHeads);
 router.post('/domain-heads', authorizeRole(['ROOT_ADMIN']), assignDomainHead);
+router.post('/domain-heads/:id/reset-password', authorizeRole(['ROOT_ADMIN']), resetAdminPassword);
 
 export default router;
