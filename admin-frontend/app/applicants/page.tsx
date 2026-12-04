@@ -637,9 +637,7 @@ function ApplicantsListContent() {
           {headlineDivision}: <Num>{filteredAndSorted.length}</Num> APPLICATIONS
         </h1>
 
-        <p className="deck">
-          Review candidates, manage Round 1 shortlisted & rejected rosters, and announce the Round 1 results.
-        </p>
+        
       </section>
 
       {/* Error state */}
@@ -778,9 +776,7 @@ function ApplicantsListContent() {
                 ? "All Divisions Desk"
                 : (DOMAIN_LABELS[dispatchDomain as DomainEnum] || dispatchDomain) + " Division Desk"}
             </h2>
-            <div style={{ fontSize: "0.82rem", color: "var(--ink-soft)", marginTop: "0.2rem" }}>
-              View final candidate pools and announce the Round 1 results on the candidate site. Decisions remain movable until they are announced.
-            </div>
+            
           </div>
 
           {/* Quick Metrics */}
@@ -1269,7 +1265,7 @@ function ApplicantsListContent() {
                                     whiteSpace: "nowrap",
                                   }}
                                 >
-                                  (Emailed)
+                                  (Announced)
                                 </span>
                               )}
                             </div>

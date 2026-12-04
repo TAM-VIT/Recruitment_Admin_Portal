@@ -568,16 +568,12 @@ function FormBuilderContent() {
       <div style={{ borderBottom: "2px solid var(--ink)", paddingBottom: "1rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem" }}>
           <div>
-            <span className="kicker">✦ EDITORIAL COMMISSION ✦</span>
+            
             <h1 className="headline" style={{ fontSize: "2.4rem", margin: "0.25rem 0 0.4rem 0" }}>
               Question Desk
             </h1>
-            <p className="deck" style={{ margin: 0, maxWidth: "700px" }}>
-              Manage recruitment questions, assessment rubrics, and examination subsections.
-            </p>
-            <div style={{ fontSize: "0.75rem", fontFamily: "var(--font-label)", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ink-soft)", marginTop: "0.35rem" }}>
-              Candidates can write answers of any length · No character limit
-            </div>
+            
+            
           </div>
 
           {/* Division Scoreboard */}

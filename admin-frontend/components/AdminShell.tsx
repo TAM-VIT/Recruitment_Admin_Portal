@@ -19,7 +19,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Applicant Listings", href: "/applicants" },
   { label: "Interview Ledger", href: "/interviews" },
   { label: "Slot Planner", href: "/slots" },
-  { label: "The Masthead (Team)", href: "/team", rootOnly: true },
+  { label: "The Team", href: "/team", rootOnly: true },
   { label: "Settings", href: "/settings", rootOnly: true },
 ];
 
@@ -96,17 +96,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             >
               The TAM Times
             </span>
-            <span
-              style={{
-                fontFamily: "var(--font-label)",
-                fontSize: "0.75rem",
-                textTransform: "uppercase",
-                letterSpacing: "0.15em",
-                color: "var(--ink-soft)",
-              }}
-            >
-              Recruitment Edition · {domainLabel} Desk
-            </span>
+            
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
@@ -122,6 +112,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             >
               The Editor&apos;s Desk
             </span>
+            {user && (
+              <button
+                type="button"
+                onClick={logout}
+                className="ink-btn"
+                style={{ fontSize: "0.75rem", padding: "0.35rem 0.9rem" }}
+              >
+                Sign out
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
@@ -216,41 +216,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <span style={{ fontWeight: 700, color: "var(--ink)" }}>THE TAM TIMES</span>
           </div>
 
-          <div style={{ fontWeight: 700, letterSpacing: "0.2em", color: "var(--ink)" }}>
-            ADMIN DESK
-          </div>
+          
 
           <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-            <span>
-              {user ? (
-                <>
-                  <strong style={{ color: "var(--ink)" }}>{userName}</strong> · {roleDisplay}
-                </>
-              ) : (
-                "NOT SIGNED IN"
-              )}
-            </span>
-            {user && (
-              <button
-                type="button"
-                onClick={logout}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "var(--stamp)",
-                  fontFamily: "inherit",
-                  fontSize: "inherit",
-                  textTransform: "uppercase",
-                  letterSpacing: "inherit",
-                  fontWeight: 700,
-                  cursor: "pointer",
-                  textDecoration: "underline",
-                  padding: 0,
-                }}
-              >
-                SIGN OUT
-              </button>
-            )}
+            
             {process.env.NEXT_PUBLIC_BUILD_DISPLAY && (
               <span
                 style={{

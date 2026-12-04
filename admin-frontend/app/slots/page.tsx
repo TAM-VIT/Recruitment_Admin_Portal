@@ -735,9 +735,7 @@ function SlotPlannerContent() {
             <h1 className="headline" style={{ fontSize: "2.3rem", margin: "0.2rem 0 0.3rem 0" }}>
               Slot Planner
             </h1>
-            <p className="deck" style={{ margin: 0, maxWidth: "680px" }}>
-              Manage candidate interview windows, publish availability, and monitor booking capacity.
-            </p>
+            
           </div>
           <span style={{ fontFamily: "var(--font-label)", fontSize: "0.78rem", textTransform: "uppercase", color: "var(--ink-soft)" }}>
             {DOMAIN_LABELS[selectedDomain]} Desk
@@ -896,18 +894,7 @@ function SlotPlannerContent() {
                   </div>
                 </div>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "0.25rem" }}>
-                  <input
-                    id="skipWeekends"
-                    type="checkbox"
-                    checked={skipWeekends}
-                    onChange={(e) => setSkipWeekends(e.target.checked)}
-                    style={{ cursor: "pointer", accentColor: "var(--stamp)", width: "16px", height: "16px" }}
-                  />
-                  <label htmlFor="skipWeekends" style={{ fontFamily: "var(--font-label)", fontSize: "0.82rem", cursor: "pointer" }}>
-                    Skip weekends (exclude Saturdays and Sundays from the schedule)
-                  </label>
-                </div>
+                
 
                 <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "1rem" }}>
                   <button
