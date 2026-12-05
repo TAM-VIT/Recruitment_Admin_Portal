@@ -231,7 +231,9 @@ function OverviewContent() {
           }}
         >
           <div style={{ fontFamily: "var(--font-label)", fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-soft)", fontWeight: 700 }}>
-            Emails to Send
+            announcements to dispatch
+          </div>
+          <div style={{ fontFamily: "var(--font-headline)", fontSize: "2.2rem", lineHeight: 1, margin: "0.4rem 0 0.1rem 0", color: emailsToSendCount > 0 ? "var(--stamp)" : "var(--ink)" }}>
           </div>
           <div style={{ fontFamily: "var(--font-headline)", fontSize: "2.2rem", lineHeight: 1, margin: "0.4rem 0 0.1rem 0", color: emailsToSendCount > 0 ? "var(--stamp)" : "var(--ink)" }}>
             <Num>{loading ? "..." : emailsToSendCount}</Num>
@@ -403,10 +405,6 @@ function OverviewContent() {
               <Num>{waitingForReviewCount}</Num> waiting
             </span>
           </div>
-
-          <p style={{ fontFamily: "var(--font-body)", fontSize: "0.88rem", color: "var(--ink-soft)", marginBottom: "0.75rem", margin: 0 }}>
-            Oldest unreviewed submissions first. Showing {Math.min(5, oldestUnreviewed.length)} of <Num>{waitingForReviewCount}</Num>.
-          </p>
 
           {loading ? (
             <p style={{ fontStyle: "italic", color: "var(--ink-soft)", marginTop: "0.75rem" }}>Loading applications...</p>

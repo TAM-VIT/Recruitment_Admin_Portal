@@ -31,9 +31,9 @@ export function Round2ResultsPanel({ domain }: { domain: string }) {
 
   const send = async (group: Round2Group, pending: number) => {
     if (domain === "ALL") return;
-    const what = group === "SELECTED" ? "selection (congratulations)" : "not selected";
+    const what = group === "SELECTED" ? "selected" : "not selected";
     const division = DOMAIN_LABELS[domain as DomainEnum] || domain;
-    if (!window.confirm(`Send the ${what} email to ${pending} candidate(s) in ${division}?\n\nAnyone who already received it is skipped.`)) {
+    if (!window.confirm(`Announce the ${what} result to ${pending} candidate(s) in ${division}?\n\nNo email is sent. They will see it on the portal. Anyone already announced is skipped.`)) {
       return;
     }
     setSending(group);
@@ -52,13 +52,13 @@ export function Round2ResultsPanel({ domain }: { domain: string }) {
     {
       group: "SELECTED",
       title: "Selected",
-      hint: "Marked Selected after the interview. Email: congratulations and next steps.",
+      hint: "Marked Selected after the interview. ",
       rows: summary?.selected ?? [],
     },
     {
       group: "NOT_SELECTED",
       title: "Not selected",
-      hint: "Interviewed but not selected. Email: thank you for interviewing.",
+      hint: "Interviewed but not selected. ",
       rows: summary?.notSelected ?? [],
     },
   ];
@@ -69,12 +69,9 @@ export function Round2ResultsPanel({ domain }: { domain: string }) {
         <div>
           <span className="kicker">✦ ROUND 2 RESULTS ✦</span>
           <h2 className="headline" style={{ fontSize: "1.5rem", margin: "0.2rem 0 0.3rem 0" }}>
-            Final Results &amp; Emails
+            Final Results
           </h2>
-          <p className="deck" style={{ margin: 0, maxWidth: "640px", fontSize: "0.9rem" }}>
-            Send each candidate their final result once their Review 2 decision is saved.
-            {domain === "ALL" && " Choose a division above to send emails."}
-          </p>
+          
         </div>
         <button type="button" className="ink-btn-secondary" onClick={load} disabled={loading} style={{ fontSize: "0.75rem", padding: "0.3rem 0.7rem" }}>
           {loading ? "Loading…" : "Refresh"}
@@ -100,7 +97,7 @@ export function Round2ResultsPanel({ domain }: { domain: string }) {
                 onClick={() => send(group, pending)}
                 style={{ fontSize: "0.78rem" }}
               >
-                {sending === group ? "Sending…" : pending === 0 ? "All emailed" : `Send ${title.toLowerCase()} emails (${pending})`}
+                {sending === group ? "Announcing…" : pending === 0 ? "All announced" : `Announce ${title.toLowerCase()} (${pending})`}
               </button>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem", maxHeight: "260px", overflowY: "auto" }}>
@@ -131,7 +128,7 @@ export function Round2ResultsPanel({ domain }: { domain: string }) {
                           color: r.emailStatus === "SENT" ? "var(--ink)" : "var(--stamp)",
                         }}
                       >
-                        {r.emailStatus === "SENT" ? "Emailed" : r.emailStatus === "FAILED" ? "Failed" : "Not emailed"}
+                        {r.emailStatus === "SENT" ? "Announced" : r.emailStatus === "FAILED" ? "Failed" : "Not announced"}
                       </span>
                     </div>
                   ))

@@ -221,14 +221,11 @@ function TeamManagementContent() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
       {/* Header section */}
-      <div style={{ borderBottom: "2px solid var(--ink)", paddingBottom: "1rem" }}>
-        <span className="kicker">✦ EDITORIAL HIERARCHY · ROOT ADMIN AUTHORITY ✦</span>
+      <div style={{ borderBottom: "2px solid var(--ink)", paddingBottom: "1rem" }}> 
         <h1 className="headline" style={{ fontSize: "2.4rem", margin: "0.25rem 0 0.4rem 0" }}>
-          The Masthead
+          The Team
         </h1>
-        <p className="deck" style={{ margin: 0, maxWidth: "700px" }}>
-          Appoint Domain Heads, issue editorial credentials, and oversee division leadership.
-        </p>
+        
       </div>
 
       {/* Appointment Section */}

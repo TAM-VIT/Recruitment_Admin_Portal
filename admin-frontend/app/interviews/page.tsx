@@ -227,9 +227,7 @@ function InterviewLedgerContent() {
             <h1 className="headline" style={{ fontSize: "2.4rem", margin: "0.25rem 0 0.4rem 0" }}>
               Interview Ledger
             </h1>
-            <p className="deck" style={{ margin: 0, maxWidth: "680px" }}>
-              Scheduled examination calls and technical conversations across candidate dossiers.
-            </p>
+            
           </div>
 
           {/* Today Count Badge */}

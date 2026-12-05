@@ -5,7 +5,6 @@ import { prisma } from '../utils/prisma';
 import { CustomRequest, getJwtSecret, setupCodeFor, setupCodeMatches } from '../middleware/authMiddleware';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { sendFinalResultEmail } from '../utils/finalResultEmail';
 
 const mailerModule = require('../emailer/mailer');
 const sendEmail = mailerModule.sendEmail;
@@ -1417,33 +1416,33 @@ export const sendRound2Emails = async (req: CustomRequest, res: Response) => {
     const apps = await findRound2Group(group, domain);
     const pending = apps.filter((a) => round2EmailStatus(a.emails, emailType).emailStatus !== 'SENT' && a.user?.email);
 
-    let sent = 0;
-    const failed: Array<{ applicationId: string; reason: string }> = [];
-    for (const [i, app] of pending.entries()) {
-      const attempts = app.emails.filter((e) => e.type === emailType).length + 1;
-      try {
-        if (i > 0) await new Promise((resolve) => setTimeout(resolve, 1200)); // stay under Gmail's sending rate
-        await sendFinalResultEmail({ name: app.user.name || 'Candidate', email: app.user.email, domain: app.domain }, group === 'SELECTED');
-        await prisma.emailLog.create({ data: { applicationId: app.id, type: emailType, status: EmailStatus.SENT, attempts, sentAt: new Date() } });
-        sent++;
-      } catch (err: any) {
-        const reason = String(err?.message ?? err).slice(0, 500);
-        await prisma.emailLog.create({ data: { applicationId: app.id, type: emailType, status: EmailStatus.FAILED, attempts, error: reason } });
-        failed.push({ applicationId: app.id, reason });
-      }
+    // No email is sent. The student site reads Application.stage (SELECTED / REJECTED) directly, so
+    // "announcing" just records that this list has been published (same approach as Round 1).
+    const now = new Date();
+    if (pending.length > 0) {
+      await prisma.emailLog.createMany({
+        data: pending.map((app) => ({
+          applicationId: app.id,
+          type: emailType,
+          status: EmailStatus.SENT,
+          attempts: 0,
+          sentAt: now,
+          error: 'announced on the portal (no email)',
+        })),
+      });
     }
 
     return res.status(200).json({
       success: true,
-      sent,
-      failed,
+      sent: pending.length,
+      failed: [],
       alreadySent: apps.length - pending.length,
       message: pending.length === 0
-        ? 'Everyone in this list has already been emailed.'
-        : `${sent} email(s) sent${failed.length ? `, ${failed.length} failed (send again to retry)` : ''}.`,
+        ? 'Everyone in this list has already been announced.'
+        : `${pending.length} candidate(s) announced. They can now see the result on the portal.`,
     });
   } catch (error: any) {
-    return res.status(500).json({ success: false, message: error.message || 'Server error sending Round 2 emails' });
+    return res.status(500).json({ success: false, message: error.message || 'Server error announcing Round 2 results' });
   }
 };
 
